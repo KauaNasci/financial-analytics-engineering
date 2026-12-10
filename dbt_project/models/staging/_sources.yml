@@ -1,0 +1,8 @@
+﻿version: 2
+
+sources:
+  - name: bcb_raw
+    schema: raw
+    tables:
+      - name: cotacoes_ptax
+        description: "Dados brutos da cotacao diaria do Dolar PTAX."

@@ -1,0 +1,8 @@
+requests
+pandas
+pyarrow
+boto3
+sqlalchemy
+psycopg[binary]
+python-dotenv
+dbt-postgres

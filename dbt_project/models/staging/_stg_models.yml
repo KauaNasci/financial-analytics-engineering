@@ -1,0 +1,32 @@
+﻿version: 2
+
+models:
+  - name: stg_cotacoes
+    description: "Camada staging limpa e deduplicada das cotacoes PTAX."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: data_cotacao
+        data_type: date
+        tests:
+          - unique
+          - not_null
+      - name: cotacao_compra
+        data_type: numeric
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1.0
+                max_value: 15.0
+      - name: cotacao_venda
+        data_type: numeric
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1.0
+                max_value: 15.0
+      - name: data_extracao
+        data_type: timestamp
