@@ -9,6 +9,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+def get_env_limpo(chave):
+    valor = os.getenv(chave, "")
+    return valor.strip()
 
 def buscar_cotacoes_ptax(dias_retroativos=30):
     """Consulta a API OData do Banco Central para obter a cotacao diaria do Dolar PTAX."""
@@ -27,20 +30,18 @@ def buscar_cotacoes_ptax(dias_retroativos=30):
     df = pd.DataFrame(registros)
 
     if not df.empty:
-        # Registra o timestamp exato da coleta para controle de deduplicacao no staging
         df["data_extracao"] = datetime.now(timezone.utc).replace(tzinfo=None)
 
     return df
-
 
 def enviar_para_datalake(df):
     """Salva os dados brutos em formato Parquet particionado por data no bucket S3."""
     cliente_s3 = boto3.client(
         "s3",
-        endpoint_url=os.getenv("S3_ENDPOINT"),
-        aws_access_key_id=os.getenv("S3_ACCESS_KEY"),
-        aws_secret_access_key=os.getenv("S3_SECRET_KEY"),
-        region_name=os.getenv("S3_REGION"),
+        endpoint_url=get_env_limpo("S3_ENDPOINT"),
+        aws_access_key_id=get_env_limpo("S3_ACCESS_KEY"),
+        aws_secret_access_key=get_env_limpo("S3_SECRET_KEY"),
+        region_name=get_env_limpo("S3_REGION"),
     )
 
     agora = datetime.now()
@@ -51,21 +52,19 @@ def enviar_para_datalake(df):
     buffer.seek(0)
 
     cliente_s3.put_object(
-        Bucket=os.getenv("S3_BUCKET"),
+        Bucket=get_env_limpo("S3_BUCKET"),
         Key=chave_arquivo,
         Body=buffer.getvalue(),
     )
     print(f"[S3] Arquivo salvo com sucesso: {chave_arquivo}")
 
-
 def carregar_camada_raw(df):
     """Insere os dados coletados na tabela raw do PostgreSQL para processamento incremental."""
-    engine = create_engine(os.getenv("DB_URI"))
+    engine = create_engine(get_env_limpo("DB_URI"))
     with engine.begin() as conexao:
         conexao.execute(text("CREATE SCHEMA IF NOT EXISTS raw;"))
         df.to_sql("cotacoes_ptax", conexao, schema="raw", if_exists="append", index=False)
     print(f"[Postgres] {len(df)} linhas inseridas em raw.cotacoes_ptax")
-
 
 if __name__ == "__main__":
     df_cotacoes = buscar_cotacoes_ptax()
