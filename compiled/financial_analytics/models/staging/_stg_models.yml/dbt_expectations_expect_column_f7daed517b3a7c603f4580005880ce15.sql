@@ -1,0 +1,42 @@
+
+
+
+
+
+
+
+    with grouped_expression as (
+    select
+        
+        
+    
+  
+( 1=1 and cotacao_compra >= 1.0 and cotacao_compra <= 15.0
+)
+ as expression
+
+
+    from "postgres"."public_staging"."stg_cotacoes"
+    
+
+),
+validation_errors as (
+
+    select
+        *
+    from
+        grouped_expression
+    where
+        not(expression = true)
+
+)
+
+select *
+from validation_errors
+
+
+
+
+
+
+
